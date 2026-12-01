@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  自适应图标前景：M 字标（和网页端 .brand-mark 同一造型，圆头圆角）。
+  笔画比网页端粗一档，缩到桌面小图标时不会糊成一条线。
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- 底部柔光：让字标像浮在底板上 -->
+    <path
+        android:pathData="M41.2,69.8 L41.2,43.2 L54,58.5 L66.8,43.2 L66.8,69.8"
+        android:strokeWidth="13"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeColor="#2E5AF5AA" />
+
+    <!-- M 主体 -->
+    <path
+        android:pathData="M41.2,69.8 L41.2,43.2 L54,58.5 L66.8,43.2 L66.8,69.8"
+        android:strokeWidth="8.1"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:type="linear"
+                android:startX="54"
+                android:startY="41"
+                android:endX="54"
+                android:endY="74">
+                <item android:offset="0.0" android:color="#FFFDFFFE" />
+                <item android:offset="1.0" android:color="#FFB4EFCC" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>

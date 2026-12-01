@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 图标底色：深林绿，和网页端 brand-mark 的绿色强调一致 -->
+    <color name="ic_launcher_background">#0B1710</color>
+</resources>

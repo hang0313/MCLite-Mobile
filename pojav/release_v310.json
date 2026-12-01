@@ -1,0 +1,7 @@
+{
+  "tag_name": "v3.10",
+  "name": "MCLite v3.10 — 自动更新",
+  "body": "## MCLite v3.10\n\n这个版本加了自动更新检查。\n\n启动器打开后会读取 GitHub 最新 Release，如果版本号和当前不一致，就会弹出更新提示，点「前往下载」直接打开对应平台的安装包。\n\n### 更新内容\n\n- 自动检测 GitHub Release 版本号\n- Android 稳定版 / 内置 Pojav 版 / PC 版分别选择自己的下载文件\n- 更新窗口显示当前版本、最新版本和 Release 说明\n- 检查结果缓存 10 分钟，避免频繁请求 GitHub\n- 版本号统一为 3.10\n\n### 下载\n\n- Android 内置 Pojav 版：`MCLite-Pojav-3.10.apk`\n- Android 稳定版：`MCLite-Android-3.10.apk`\n- PC 版：`MCLite.exe`\n- 源码：`MCLite-v3.10-source.zip`\n\n赞助 MCLite：https://afdian.com/a/hang0313\n\n遇到问题请带上 `latestlog.txt` 反馈。",
+  "draft": false,
+  "prerelease": false
+}

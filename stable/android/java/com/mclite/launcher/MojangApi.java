@@ -235,6 +235,24 @@ public final class MojangApi implements Api.Module {
         l.gameDir().mkdirs();
         emitEvent(emit, "launching", "正在启动 Minecraft…", null);
 
+        try {
+            JSONObject bb = Backup.autoBeforeLaunch();
+            if (!bb.optBoolean("skipped", false)) {
+                String names = "";
+                JSONArray ws = bb.optJSONObject("snapshot") == null
+                        ? null : bb.optJSONObject("snapshot").optJSONArray("worlds");
+                if (ws != null) {
+                    for (int i = 0; i < ws.length(); i++) {
+                        if (i > 0) names += "、";
+                        names += ws.optString(i);
+                    }
+                }
+                log(emit, "世界时光机：已为 " + (names.isEmpty() ? "存档" : names) + " 留档");
+            }
+        } catch (Throwable t) {
+            log(emit, "世界时光机：本次快照失败，已跳过（" + t.getMessage() + "）");
+        }
+
         boolean okRuntime;
         try {
             okRuntime = l.platform.launchRuntime(vid, l.gameDir());

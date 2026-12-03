@@ -37,6 +37,9 @@ public final class PojavBridge {
     public static boolean launchGame(Activity act, String versionId) {
         if (versionId == null || versionId.isEmpty()) return false;
         try {
+            try {
+                com.mclite.launcher.Backup.autoBeforeLaunch();
+            } catch (Throwable ignored) { }
             int javaMajor = ensureJava(act, versionId);
             ensureComponents(act);
             String accountName = syncAccount(act, versionId);

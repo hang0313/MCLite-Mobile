@@ -15,7 +15,7 @@ public final class Config {
 
     public static final String[] KEYS = {
             "game_dir", "client_id", "memory", "jvm_args", "version_type",
-            "java_path", "auto_java", "mirror", "mirror_url", "last_account",
+            "java_path", "auto_java", "auto_backup", "mirror", "mirror_url", "last_account",
     };
 
     private Config() { }
@@ -40,6 +40,7 @@ public final class Config {
         put(o, "version_type", "release");
         put(o, "java_path", "");
         put(o, "auto_java", true);
+        put(o, "auto_backup", true);
         put(o, "mirror", "bmclapi");
         put(o, "mirror_url", "");
         put(o, "last_account", "");

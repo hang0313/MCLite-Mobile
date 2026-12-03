@@ -43,6 +43,12 @@ public final class SystemApi implements Api.Module {
                        byte[] raw, Map<String, String> headers) throws Exception {
         if (body == null) body = new JSONObject();
         if (path.equals("/api/config")) return saveConfig(body);
+        if (path.equals("/api/support/seen")) {
+            JSONObject o = ok();
+            o.put("launchCount", Config.launchCount());
+            o.put("supportNext", Config.markSupportSeen());
+            return o;
+        }
         if (path.equals("/api/tasks/cancel")) {
             JSONObject o = ok();
             o.put("ok", Launcher.get().tasks.cancel(body.optString("id", "")));
@@ -84,6 +90,9 @@ public final class SystemApi implements Api.Module {
         o.put("accounts", accts);
         o.put("config", cfg);
         o.put("played", vers);
+        o.put("launchCount", Config.launchCount());
+        o.put("supportPopup", Config.supportPopup());
+        o.put("supportNext", Config.supportNext());
         return o;
     }
 

@@ -79,6 +79,7 @@ public final class PojavBridge {
             }
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             act.startActivity(i);
+            try { com.mclite.launcher.Config.bumpLaunchCount(); } catch (Throwable ignored) { }
             return true;
         } catch (Throwable ignored) {
             return false;

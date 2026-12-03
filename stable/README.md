@@ -109,3 +109,5 @@ java -cp ".build/desktop-classes;.build/org.json.jar" desktop.DesktopMain 8898
 
 - **环境配方**：导出当前版本+加载器+模组列表，朋友导入后自动复刻。
 - **模组市场 2.0**：分页加载，不再只显示前 20 个结果。
+
+- **启动次数提示**：每累计启动 10 次，弹一次支持正版 / 赞助提示。

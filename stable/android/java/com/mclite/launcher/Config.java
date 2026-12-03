@@ -15,7 +15,8 @@ public final class Config {
 
     public static final String[] KEYS = {
             "game_dir", "client_id", "memory", "jvm_args", "version_type",
-            "java_path", "auto_java", "auto_backup", "mirror", "mirror_url", "last_account",
+            "java_path", "auto_java", "auto_backup", "launch_count", "support_popup_next",
+            "mirror", "mirror_url", "last_account",
     };
 
     private Config() { }
@@ -41,6 +42,8 @@ public final class Config {
         put(o, "java_path", "");
         put(o, "auto_java", true);
         put(o, "auto_backup", true);
+        put(o, "launch_count", 0);
+        put(o, "support_popup_next", 10);
         put(o, "mirror", "bmclapi");
         put(o, "mirror_url", "");
         put(o, "last_account", "");
@@ -113,5 +116,35 @@ public final class Config {
             return new File(new File(versionsDir(), versionId), "mods");
         }
         return new File(gameDir(), "mods");
+    }
+
+    // ---------------- 启动次数 / 支持提示 ----------------
+
+    public static int launchCount() {
+        return Math.max(0, load().optInt("launch_count", 0));
+    }
+
+    public static int supportNext() {
+        return Math.max(1, load().optInt("support_popup_next", 10));
+    }
+
+    public static boolean supportPopup() {
+        return launchCount() >= supportNext();
+    }
+
+    public static int bumpLaunchCount() {
+        int n = launchCount() + 1;
+        JSONObject patch = new JSONObject();
+        put(patch, "launch_count", n);
+        save(patch);
+        return n;
+    }
+
+    public static int markSupportSeen() {
+        int n = launchCount() + 10;
+        JSONObject patch = new JSONObject();
+        put(patch, "support_popup_next", n);
+        save(patch);
+        return n;
     }
 }

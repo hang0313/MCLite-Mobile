@@ -263,6 +263,7 @@ public final class MojangApi implements Api.Module {
             throw new ApiException("没有找到可用的 MCLite 运行环境。"
                     + "请先在首页「手机运行环境」里安装，并把游戏目录指向本启动器，然后重试。");
         }
+        try { Config.bumpLaunchCount(); } catch (Throwable ignored) { }
 
         // 游戏进程不归我们管，pid 固定 0；前端只拿 started 事件去后台补资源文件
         JSONObject started = new JSONObject();

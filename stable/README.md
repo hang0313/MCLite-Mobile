@@ -104,3 +104,5 @@ java -cp ".build/desktop-classes;.build/org.json.jar" desktop.DesktopMain 8898
 邮箱：**3102327602@qq.com**（赞助/定制/服务器支持，标题备注 MCLite 赞助）
 
 - **世界时光机**：启动前自动备份存档，时间线回滚。
+
+- **崩溃急救**：读日志识别常见崩溃，并给出调内存、禁用模组、回滚存档等一键修复。

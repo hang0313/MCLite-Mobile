@@ -17,6 +17,7 @@ public final class ApiBootstrap {
         done = true;
         Api.register(new SystemApi());
         Api.register(new BackupApi());
+        Api.register(new DoctorApi());
         Api.register(new MobileApi());
         Api.register(new SelfCheckApi());
         Api.register(new AuthApi());

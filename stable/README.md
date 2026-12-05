@@ -111,3 +111,5 @@ java -cp ".build/desktop-classes;.build/org.json.jar" desktop.DesktopMain 8898
 - **模组市场 2.0**：分页加载，不再只显示前 20 个结果。
 
 - **启动次数提示**：每累计启动 10 次，弹一次支持正版 / 赞助提示。
+
+- **模组自动入列**：下载后自动放进当前版本 mods，并刷新本地列表。

@@ -2,7 +2,7 @@
 
 MCLite 的 Android 版本，和电脑版分开维护、分开开源。
 
-> 当前版本：**1.3.1**
+> 当前版本：**1.3.2**
 >
 > 电脑版仓库：[MCLite-PC](https://github.com/hang0313/MCLite-PC)
 

@@ -787,7 +787,17 @@
   });
 
   function currentLoader() { return $("#mrLoader").value || "fabric"; }
-  function installTarget() { return $("#mrTarget").value || state.launchVersion; }
+  function installTarget() {
+    return $("#mrTarget").value || state.modVersion || state.launchVersion
+      || (state.installed[0] && state.installed[0].id) || "";
+  }
+
+  function selectModTarget(target) {
+    if (!target) return;
+    const sel = $("#modVersionSel");
+    if (sel && [...sel.options].some((o) => o.value === target)) sel.value = target;
+    state.modVersion = target;
+  }
   function searchMCVersion() { return $("#mrVersion").value || ""; }
 
   async function initModDownloadFilters() {
@@ -838,7 +848,8 @@
           const r = await api("/api/mods/install", {
             body: { version: target, project: b.dataset.proj, loader: currentLoader() },
           });
-          toast(`已下载 ${r.name || r.file}` + (target ? ` → ${target}` : ""));
+          toast(`已下载 ${r.name || r.file}` + ((r.target || target) ? ` → ${r.target || target}` : ""));
+          selectModTarget(r.target || target);
           loadLocalMods();
           refreshModCount();
         } catch (e) {

@@ -117,3 +117,10 @@ java -cp ".build/desktop-classes;.build/org.json.jar" desktop.DesktopMain 8898
 - **依赖自动补齐**：装模组时自动补齐 required 前置（Fabric API / Placeholder API 等）。
 - **模组一键更新**：检查 Modrinth 最新兼容版本，全部更新自动替换旧 jar。
 - **模组体检**：检查重复模组、坏 jar、已禁用模组。
+
+## 1.3.3.1 合并版
+
+- 原来的稳定版和 Pojav 版合并成一个 APK
+- 包名 com.mclite.mobile，可直接覆盖原稳定版（versionCode 172031）
+- 保留全部 PC 同款功能 + 内置 Pojav 渲染核心和屏幕按键
+- 手机版只保留 MCLite-Android-1.3.3.1.apk 一个安装包

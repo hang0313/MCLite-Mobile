@@ -17,7 +17,7 @@ import java.io.FileNotFoundException;
  */
 public class AddonProvider extends ContentProvider {
 
-    public static final String AUTHORITY = "com.mclite.mobile.pojav.files";
+    public static final String AUTHORITY = "com.mclite.mobile.files";
 
     public static Uri uriFor(File f) {
         return new Uri.Builder()

@@ -108,3 +108,13 @@ x86_64 模拟器上内置 JRE 是 arm64；换用 x86_64 JRE 后能跑到 Minecra
 - 模组下载后自动加入当前版本 mods，自动切版本并刷新列表
 - 按目标游戏版本筛选，避免装错版本
 - 电脑版启动器与游戏文件分成 MCLite启动器 / MCLite游戏文件 两个文件夹
+
+## 1.3.3
+- 模组依赖自动补齐（Fabric API / Placeholder API 等）
+- 模组一键检查更新 / 全部更新
+- 模组体检：重复、坏 jar、已禁用
+
+## 1.3.3.1 合并版
+- 稳定版和 Pojav 版合并为单一 APK
+- 包名统一为 com.mclite.mobile，versionCode 172031
+- 稳定版功能 + Pojav 渲染/按键

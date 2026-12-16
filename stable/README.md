@@ -113,3 +113,7 @@ java -cp ".build/desktop-classes;.build/org.json.jar" desktop.DesktopMain 8898
 - **启动次数提示**：每累计启动 10 次，弹一次支持正版 / 赞助提示。
 
 - **模组自动入列**：下载后自动放进当前版本 mods，并刷新本地列表。
+
+- **依赖自动补齐**：装模组时自动补齐 required 前置（Fabric API / Placeholder API 等）。
+- **模组一键更新**：检查 Modrinth 最新兼容版本，全部更新自动替换旧 jar。
+- **模组体检**：检查重复模组、坏 jar、已禁用模组。

@@ -124,3 +124,8 @@ java -cp ".build/desktop-classes;.build/org.json.jar" desktop.DesktopMain 8898
 - 包名 com.mclite.mobile，可直接覆盖原稳定版（versionCode 172031）
 - 保留全部 PC 同款功能 + 内置 Pojav 渲染核心和屏幕按键
 - 手机版只保留 MCLite-Android-1.3.3.1.apk 一个安装包
+
+## 1.4.0
+
+- 自定义整合包：PCL 风格 ZIP / Modrinth mrpack，支持导入
+- 手机合并版保持单 APK，包名 com.mclite.mobile，versionCode 172032

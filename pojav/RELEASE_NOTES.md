@@ -118,3 +118,8 @@ x86_64 模拟器上内置 JRE 是 arm64；换用 x86_64 JRE 后能跑到 Minecra
 - 稳定版和 Pojav 版合并为单一 APK
 - 包名统一为 com.mclite.mobile，versionCode 172031
 - 稳定版功能 + Pojav 渲染/按键
+
+## 1.4.0
+- 自定义整合包：从当前版本挑 mods/config/resourcepacks/shaderpacks/saves 导出 PCL 风格 ZIP
+- 也支持 Modrinth mrpack
+- 支持导入 ZIP / mrpack

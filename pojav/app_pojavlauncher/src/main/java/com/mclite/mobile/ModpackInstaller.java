@@ -8,14 +8,20 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.Enumeration;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
+import java.util.zip.ZipOutputStream;
 
 /**
  * Modrinth 整合包（.mrpack）一键安装。
@@ -104,6 +110,342 @@ public final class ModpackInstaller {
     /** 删除某个整合包实例。 */
     public static void remove(File mcDir, String slug) {
         deleteTree(packDir(mcDir, slug));
+    }
+
+    // ------------------------------------------------------------ 自定义整合包
+
+    /** 自定义包的导出目录。 */
+    public static File customDir(File mcDir) {
+        return new File(mcDir, "custom-packs");
+    }
+
+    private static String slugOf(String name) {
+        String s = (name == null ? "" : name.trim())
+                .replaceAll("[^0-9A-Za-z\\u4e00-\\u9fff_-]+", "-")
+                .replaceAll("^-+", "").replaceAll("-+$", "");
+        if (s.isEmpty()) s = "custom-pack";
+        return s.length() > 64 ? s.substring(0, 64) : s;
+    }
+
+    private static String uniqueSlug(File mcDir, String name) {
+        String base = slugOf(name);
+        String slug = base;
+        int n = 2;
+        while (packDir(mcDir, slug).exists()) slug = base + "-" + n++;
+        return slug;
+    }
+
+    private static String baseMc(File vdir, String versionId) {
+        try {
+            JSONObject d = new JSONObject(readText(new File(vdir, versionId + ".json")));
+            String p = d.optString("inheritsFrom", "").trim();
+            if (!p.isEmpty()) return p;
+        } catch (Exception ignored) { }
+        return versionId;
+    }
+
+    private static void putDir(Map<String, byte[]> out, String dst, File dir) throws Exception {
+        if (dir == null || !dir.isDirectory()) return;
+        File[] fs = dir.listFiles();
+        if (fs == null) return;
+        for (File f : fs) {
+            if (f.isDirectory()) putDir(out, dst + "/" + f.getName(), f);
+            else out.put(dst + "/" + f.getName(), readBytes(f));
+        }
+    }
+
+    private static byte[] readBytes(File f) throws Exception {
+        FileInputStream in = new FileInputStream(f);
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        byte[] b = new byte[8192];
+        int n;
+        while ((n = in.read(b)) > 0) out.write(b, 0, n);
+        in.close();
+        return out.toByteArray();
+    }
+
+    private static void putZip(ZipOutputStream z, Set<String> seen, String name, byte[] data)
+            throws Exception {
+        if (name == null || name.isEmpty() || seen.contains(name)) return;
+        seen.add(name);
+        z.putNextEntry(new ZipEntry(name));
+        z.write(data);
+        z.closeEntry();
+    }
+
+    /** 从已安装版本导出 PCL 风格 zip 或 mrpack。 */
+    public static JSONObject buildCustom(File mcDir, String versionId, String name,
+                                          String packVersion, String author, String desc,
+                                          List<String> files, boolean config, boolean options,
+                                          boolean resourcepacks, boolean shaderpacks,
+                                          boolean saves, boolean game, String fmt)
+            throws Exception {
+        versionId = versionId == null ? "" : versionId.trim();
+        if (versionId.isEmpty()) throw new Exception("先选择一个已安装的游戏版本");
+        File vdir = new File(new File(mcDir, "versions"), versionId);
+        if (!vdir.isDirectory()) throw new Exception("这个版本还没安装");
+        File moddir = new File(vdir, "mods");
+        Map<String, byte[]> content = new LinkedHashMap<String, byte[]>();
+        for (String fn : files) {
+            File src = new File(moddir, fn);
+            if (!isInside(moddir, src) || !src.isFile()) continue;
+            String base = fn.endsWith(".disabled") ? fn.substring(0, fn.length() - 9) : fn;
+            content.put("mods/" + new File(base).getName(), readBytes(src));
+        }
+        if (content.isEmpty()) throw new Exception("至少选一个模组");
+        if (config) putDir(content, "config", new File(vdir, "config"));
+        if (resourcepacks) putDir(content, "resourcepacks", new File(vdir, "resourcepacks"));
+        if (shaderpacks) putDir(content, "shaderpacks", new File(vdir, "shaderpacks"));
+        if (saves) putDir(content, "saves", new File(vdir, "saves"));
+        if (options) {
+            for (String n : new String[]{"options.txt", "servers.dat"}) {
+                File f = new File(vdir, n);
+                if (f.isFile()) content.put(n, readBytes(f));
+            }
+        }
+        if (game) {
+            File vj = new File(vdir, versionId + ".json");
+            if (vj.isFile()) content.put("versions/" + versionId + "/" + versionId + ".json", readBytes(vj));
+        }
+        String mc = baseMc(vdir, versionId);
+        JSONObject deps = new JSONObject();
+        deps.put("minecraft", mc);
+        java.util.regex.Matcher m = java.util.regex.Pattern
+                .compile("^fabric-loader-([^-]+)-").matcher(versionId);
+        if (m.find()) deps.put("fabric-loader", m.group(1));
+        JSONObject meta = new JSONObject();
+        meta.put("format", "mclite-pack/1");
+        meta.put("name", name == null || name.trim().isEmpty() ? "自定义整合包" : name.trim());
+        meta.put("version", packVersion == null || packVersion.trim().isEmpty() ? "1.0.0" : packVersion.trim());
+        meta.put("author", author == null ? "" : author.trim());
+        meta.put("description", desc == null ? "" : desc.trim());
+        meta.put("baseVersion", versionId);
+        meta.put("mc", mc);
+        meta.put("loader", loaderOf(deps));
+        meta.put("loaderVersion", loaderVersionOf(deps));
+
+        File outdir = customDir(mcDir);
+        if (!outdir.exists() && !outdir.mkdirs()) throw new Exception("无法创建导出目录");
+        String slug = slugOf(meta.optString("name", ""));
+        boolean mr = "mrpack".equalsIgnoreCase(fmt);
+        File path = new File(outdir, slug + (mr ? ".mrpack" : ".zip"));
+        File tmp = new File(outdir, slug + (mr ? ".mrpack.tmp" : ".zip.tmp"));
+        ZipOutputStream z = new ZipOutputStream(new FileOutputStream(tmp));
+        Set<String> seen = new HashSet<String>();
+        int count = 0;
+        try {
+            if (mr) {
+                JSONObject idx = new JSONObject();
+                idx.put("formatVersion", 1);
+                idx.put("game", "minecraft");
+                idx.put("versionId", meta.optString("version"));
+                idx.put("name", meta.optString("name"));
+                idx.put("summary", meta.optString("description"));
+                idx.put("files", new org.json.JSONArray());
+                idx.put("dependencies", deps);
+                putZip(z, seen, "modrinth.index.json",
+                        idx.toString(2).getBytes(StandardCharsets.UTF_8));
+                for (Map.Entry<String, byte[]> e : content.entrySet()) {
+                    putZip(z, seen, "overrides/" + e.getKey(), e.getValue());
+                    count++;
+                }
+            } else {
+                for (Map.Entry<String, byte[]> e : content.entrySet()) {
+                    putZip(z, seen, ".minecraft/" + e.getKey(), e.getValue());
+                    count++;
+                }
+                putZip(z, seen, "MCLite/pack.json",
+                        meta.toString(2).getBytes(StandardCharsets.UTF_8));
+                String readme = meta.optString("name") + " " + meta.optString("version") + "\n"
+                        + "作者：" + meta.optString("author", "-") + "\n"
+                        + "Minecraft：" + mc + "\n\n" + meta.optString("description", "") + "\n";
+                putZip(z, seen, "README.txt", readme.getBytes(StandardCharsets.UTF_8));
+            }
+        } finally {
+            z.close();
+        }
+        if (path.exists()) path.delete();
+        if (!tmp.renameTo(path)) throw new Exception("保存整合包失败");
+        JSONObject out = new JSONObject();
+        out.put("path", path.getAbsolutePath());
+        out.put("file", path.getName());
+        out.put("slug", slug);
+        out.put("name", meta.optString("name"));
+        out.put("version", meta.optString("version"));
+        out.put("format", mr ? "mrpack" : "zip");
+        out.put("files", count);
+        out.put("overrides", mr ? count : 0);
+        out.put("size", path.length());
+        out.put("dependencies", deps);
+        return out;
+    }
+
+    /** 导入 PCL 风格 zip 或 mrpack，装成独立整合包。 */
+    public static JSONObject importCustom(File src, File mcDir, String hint) throws Exception {
+        JSONObject metaIn = new JSONObject();
+        boolean mr = false;
+        boolean hasMc = false;
+        ZipFile zip = new ZipFile(src);
+        try {
+            if (zip.getEntry("modrinth.index.json") != null) mr = true;
+            Enumeration<? extends ZipEntry> en = zip.entries();
+            while (en.hasMoreElements()) {
+                String nm = en.nextElement().getName();
+                if (nm.startsWith(".minecraft/")) hasMc = true;
+            }
+            ZipEntry me = zip.getEntry("MCLite/pack.json");
+            if (me != null) metaIn = new JSONObject(readStream(zip.getInputStream(me)));
+        } finally {
+            zip.close();
+        }
+        String name = metaIn.optString("name", "").trim();
+        if (name.isEmpty()) name = hint == null ? "" : hint.trim();
+        if (name.isEmpty()) name = src.getName().replaceFirst("\\.[^.]+$", "");
+        String slug = uniqueSlug(mcDir, name);
+        File d = packDir(mcDir, slug);
+        if (!d.exists() && !d.mkdirs()) throw new Exception("无法创建实例目录");
+
+        if (mr) {
+            JSONObject idx;
+            ZipFile zr = new ZipFile(src);
+            try {
+                ZipEntry ie = zr.getEntry("modrinth.index.json");
+                idx = new JSONObject(readStream(zr.getInputStream(ie)));
+                JSONObject deps = idx.optJSONObject("dependencies");
+                List<Downloads.Task> tasks = new ArrayList<Downloads.Task>();
+                org.json.JSONArray fs = idx.optJSONArray("files");
+                if (fs != null) {
+                    for (int i = 0; i < fs.length(); i++) {
+                        JSONObject f = fs.optJSONObject(i);
+                        if (f == null) continue;
+                        JSONObject env = f.optJSONObject("env");
+                        if (env != null && "unsupported".equals(env.optString("client"))) continue;
+                        String rel = f.optString("path", "");
+                        org.json.JSONArray dl = f.optJSONArray("downloads");
+                        if (rel.isEmpty() || dl == null || dl.length() == 0) continue;
+                        File dest = new File(d, rel);
+                        if (!isInside(d, dest)) continue;
+                        File parent = dest.getParentFile();
+                        if (parent != null) parent.mkdirs();
+                        Downloads.Task task = new Downloads.Task(dl.optString(0), dest,
+                                f.optLong("fileSize", 0));
+                        JSONObject hs = f.optJSONObject("hashes");
+                        task.sha1 = hs == null ? "" : hs.optString("sha1", "");
+                        tasks.add(task);
+                    }
+                }
+                if (!tasks.isEmpty()) {
+                    Downloads.run(tasks, "整合包文件", new Downloads.Sink() {
+                        public void progress(String s, long done, long total, long speed) { }
+                    }, new Downloads.Cancel() {
+                        public boolean cancelled() { return false; }
+                    });
+                }
+                Enumeration<? extends ZipEntry> en = zr.entries();
+                while (en.hasMoreElements()) {
+                    ZipEntry e = en.nextElement();
+                    if (e.isDirectory()) continue;
+                    String n = e.getName();
+                    if (!n.startsWith("overrides/") && !n.startsWith("client-overrides/")) continue;
+                    String rel = n.substring(n.indexOf('/') + 1);
+                    File out = new File(d, rel);
+                    if (!isInside(d, out)) continue;
+                    File parent = out.getParentFile();
+                    if (parent != null) parent.mkdirs();
+                    InputStream in = zr.getInputStream(e);
+                    FileOutputStream fo = new FileOutputStream(out);
+                    byte[] b = new byte[8192];
+                    int n2;
+                    while ((n2 = in.read(b)) > 0) fo.write(b, 0, n2);
+                    fo.close();
+                    in.close();
+                }
+                if (deps != null) {
+                    metaIn.put("mc", deps.optString("minecraft", ""));
+                    metaIn.put("loader", loaderOf(deps));
+                    metaIn.put("loaderVersion", loaderVersionOf(deps));
+                }
+                if (metaIn.optString("name", "").trim().isEmpty()) {
+                    metaIn.put("name", idx.optString("name", ""));
+                    String idxName = idx.optString("name", "").trim();
+                    if (!idxName.isEmpty()) name = idxName;
+                }
+                if (metaIn.optString("version", "").trim().isEmpty())
+                    metaIn.put("version", idx.optString("versionId", ""));
+                if (metaIn.optString("description", "").trim().isEmpty())
+                    metaIn.put("description", idx.optString("summary", ""));
+            } finally {
+                zr.close();
+            }
+        } else {
+            ZipFile zr = new ZipFile(src);
+            try {
+                Enumeration<? extends ZipEntry> en = zr.entries();
+                while (en.hasMoreElements()) {
+                    ZipEntry e = en.nextElement();
+                    if (e.isDirectory()) continue;
+                    String n = e.getName();
+                    if (n.startsWith("MCLite/") || n.startsWith("PCL/") || "README.txt".equals(n)) continue;
+                    if (hasMc) {
+                        if (!n.startsWith(".minecraft/")) continue;
+                        n = n.substring(".minecraft/".length());
+                    }
+                    if (n.isEmpty()) continue;
+                    File out = new File(d, n);
+                    if (!isInside(d, out)) continue;
+                    File parent = out.getParentFile();
+                    if (parent != null) parent.mkdirs();
+                    InputStream in = zr.getInputStream(e);
+                    FileOutputStream fo = new FileOutputStream(out);
+                    byte[] b = new byte[8192];
+                    int n2;
+                    while ((n2 = in.read(b)) > 0) fo.write(b, 0, n2);
+                    fo.close();
+                    in.close();
+                }
+            } finally {
+                zr.close();
+            }
+        }
+
+        String mc = metaIn.optString("mc", "");
+        if (mc.isEmpty()) {
+            File[] vfs = new File(d, "versions").listFiles();
+            if (vfs != null) {
+                for (File vd : vfs) {
+                    File[] js = vd.listFiles();
+                    if (js == null) continue;
+                    for (File jf : js) {
+                        if (!jf.getName().endsWith(".json")) continue;
+                        try {
+                            JSONObject vj = new JSONObject(readText(jf));
+                            String iv = vj.optString("inheritsFrom", "").trim();
+                            mc = iv.isEmpty() ? vj.optString("id", "") : iv;
+                            if (!mc.isEmpty()) break;
+                        } catch (Exception ignored) { }
+                    }
+                    if (!mc.isEmpty()) break;
+                }
+            }
+        }
+        JSONObject meta = new JSONObject();
+        meta.put("slug", slug);
+        meta.put("name", name);
+        meta.put("versionId", metaIn.optString("version", ""));
+        meta.put("versionName", metaIn.optString("version", ""));
+        meta.put("mc", mc);
+        meta.put("loader", metaIn.optString("loader", ""));
+        meta.put("loaderVersion", metaIn.optString("loaderVersion", ""));
+        meta.put("author", metaIn.optString("author", ""));
+        meta.put("description", metaIn.optString("description", ""));
+        meta.put("custom", true);
+        meta.put("installedAt", System.currentTimeMillis() / 1000.0);
+        FileOutputStream fo = new FileOutputStream(new File(d, "mclite-pack.json"));
+        fo.write(meta.toString(2).getBytes(StandardCharsets.UTF_8));
+        fo.close();
+        meta.put("dir", d.getAbsolutePath());
+        meta.put("size", dirSize(d));
+        return meta;
     }
 
     // ------------------------------------------------------------ 安装

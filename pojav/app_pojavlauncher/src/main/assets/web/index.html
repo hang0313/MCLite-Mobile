@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -255,6 +255,8 @@
         </div>
         <div class="head-actions">
           <select id="modVersionSel" class="compact"></select>
+          <button class="ghost-btn" id="btnModUpdates">检查更新</button>
+          <button class="ghost-btn" id="btnModHealth">模组体检</button>
           <button class="ghost-btn" id="btnOpenModsDir">打开模组目录</button>
         </div>
       </header>
@@ -365,6 +367,7 @@
       <div class="pack-tabs">
         <button class="pack-tab active" data-ptab="browse">找整合包</button>
         <button class="pack-tab" data-ptab="installed">已安装</button>
+        <button class="pack-tab" data-ptab="custom">定制整合包</button>
       </div>
 
       <div class="pack-panel active" id="ptab-browse">
@@ -382,6 +385,66 @@
 
       <div class="pack-panel" id="ptab-installed">
         <div class="mr-list" id="packInstalledList"></div>
+      </div>
+
+      <div class="pack-panel" id="ptab-custom">
+        <div class="custom-pack-grid">
+          <div class="custom-pack-card">
+            <h3>从当前版本打包</h3>
+            <label class="field-label">基础版本</label>
+            <select id="pkBase" class="pcl-input"></select>
+            <label class="field-label">导出格式</label>
+            <select id="pkFormat" class="pcl-input">
+              <option value="zip" selected>PCL 风格 ZIP（自包含，带 .minecraft 目录）</option>
+              <option value="mrpack">Modrinth .mrpack（按清单下载，包更小）</option>
+            </select>
+            <div class="custom-two">
+              <div>
+                <label class="field-label">整合包名称</label>
+                <input id="pkName" class="pcl-input" placeholder="我的整合包">
+              </div>
+              <div>
+                <label class="field-label">包版本</label>
+                <input id="pkVersion" class="pcl-input" value="1.0.0">
+              </div>
+            </div>
+            <div class="custom-two">
+              <div>
+                <label class="field-label">作者</label>
+                <input id="pkAuthor" class="pcl-input" placeholder="可选">
+              </div>
+              <div>
+                <label class="field-label">简介</label>
+                <input id="pkDesc" class="pcl-input" placeholder="可选">
+              </div>
+            </div>
+            <label class="custom-check"><input type="checkbox" id="pkConfig" checked> 带上 config 配置</label>
+            <label class="custom-check"><input type="checkbox" id="pkResourcepacks" checked> 带上 resourcepacks 资源包</label>
+            <label class="custom-check"><input type="checkbox" id="pkShaderpacks" checked> 带上 shaderpacks 光影</label>
+            <label class="custom-check"><input type="checkbox" id="pkSaves"> 带上 saves 存档</label>
+            <label class="custom-check"><input type="checkbox" id="pkOptions" checked> 带上 options.txt / servers.dat</label>
+            <label class="custom-check"><input type="checkbox" id="pkGame" checked> 带上游戏版本信息（.json）</label>
+            <div class="custom-pack-actions">
+              <button class="primary-btn" id="btnPackBuild">生成整合包</button>
+              <button class="ghost-btn" id="btnPackImport">导入整合包</button>
+              <input type="file" id="pkImportFile" accept=".zip,.mrpack" hidden>
+            </div>
+            <div class="dl-tip">
+              ZIP 是 PCL 风格的自包含包，解压后就是 .minecraft 目录，可以发给朋友，也可以从「导入整合包」导入 MCLite。
+              mrpack 只写 Modrinth 下载清单，包更小，可以发给 PCL2 / HMCL / Modrinth App。
+            </div>
+          </div>
+          <div class="custom-pack-card">
+            <div class="pack-pick-head">
+              <h3>选择模组</h3>
+              <label class="custom-check"><input type="checkbox" id="pkSelectAll" checked> 全选</label>
+            </div>
+            <div class="pack-mod-pick" id="pkMods">
+              <div class="empty">先选择一个已安装版本</div>
+            </div>
+          </div>
+        </div>
+        <div class="custom-pack-result" id="packBuildResult" hidden></div>
       </div>
     </section>
 

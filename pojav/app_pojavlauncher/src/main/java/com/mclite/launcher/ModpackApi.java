@@ -1,8 +1,12 @@
 package com.mclite.launcher;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.File;
+import java.io.FileOutputStream;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 import com.mclite.mobile.Downloads;
@@ -29,6 +33,8 @@ public final class ModpackApi implements Api.Module {
                        byte[] raw, Map<String, String> headers) throws Exception {
         if ("/api/modpack/install".equals(path)) return install(body);
         if ("/api/modpack/remove".equals(path)) return remove(body);
+        if ("/api/modpack/custom/build".equals(path)) return buildCustom(body);
+        if ("/api/modpack/import".equals(path)) return importPack(q, raw);
         return null;
     }
 
@@ -63,9 +69,14 @@ public final class ModpackApi implements Api.Module {
 
     private Object open(Map<String, String> q) throws Exception {
         String slug = Api.q(q, "slug", "");
-        File dir = slug.isEmpty()
-                ? Launcher.get().modpacksDir()
-                : ModpackInstaller.packDir(Launcher.get().gameDir(), slug);
+        File dir;
+        if ("1".equals(Api.q(q, "custom", ""))) {
+            dir = ModpackInstaller.customDir(Launcher.get().gameDir());
+        } else {
+            dir = slug.isEmpty()
+                    ? Launcher.get().modpacksDir()
+                    : ModpackInstaller.packDir(Launcher.get().gameDir(), slug);
+        }
         dir.mkdirs();
         // 手机上的文件管理器不一定能进 App 私有目录，打不开也要把路径给前端显示
         try {
@@ -74,6 +85,54 @@ public final class ModpackApi implements Api.Module {
         JSONObject o = ok();
         o.put("dir", dir.getAbsolutePath());
         return o;
+    }
+
+    // ------------------------------------------------------------ 自定义导出 / 导入
+
+    private Object buildCustom(JSONObject body) throws Exception {
+        if (body == null) throw new ApiException("缺少参数");
+        List<String> mods = new ArrayList<String>();
+        JSONArray arr = body.optJSONArray("mods");
+        if (arr != null) {
+            for (int i = 0; i < arr.length(); i++) mods.add(arr.optString(i, ""));
+        }
+        JSONObject meta = ModpackInstaller.buildCustom(
+                Launcher.get().gameDir(),
+                body.optString("version", ""),
+                body.optString("name", "自定义整合包"),
+                body.optString("pack_version", "1.0.0"),
+                body.optString("author", ""),
+                body.optString("description", ""),
+                mods,
+                body.optBoolean("include_config", true),
+                body.optBoolean("include_options", true),
+                body.optBoolean("include_resourcepacks", true),
+                body.optBoolean("include_shaderpacks", true),
+                body.optBoolean("include_saves", false),
+                body.optBoolean("include_game", true),
+                body.optString("format", "zip"));
+        JSONObject o = ok();
+        o.put("pack", meta);
+        return o;
+    }
+
+    private Object importPack(Map<String, String> q, byte[] raw) throws Exception {
+        if (raw == null || raw.length == 0) throw new ApiException("没有收到文件");
+        String hint = Api.q(q, "name", "");
+        File dir = ModpackInstaller.customDir(Launcher.get().gameDir());
+        if (!dir.exists() && !dir.mkdirs()) throw new ApiException("无法创建导出目录");
+        File tmp = new File(dir, ".import-" + System.nanoTime() + ".mrpack");
+        try {
+            FileOutputStream fo = new FileOutputStream(tmp);
+            fo.write(raw);
+            fo.close();
+            JSONObject meta = ModpackInstaller.importCustom(tmp, Launcher.get().gameDir(), hint);
+            JSONObject o = ok();
+            o.put("pack", meta);
+            return o;
+        } finally {
+            tmp.delete();
+        }
     }
 
     // ------------------------------------------------------------ 安装 / 删除

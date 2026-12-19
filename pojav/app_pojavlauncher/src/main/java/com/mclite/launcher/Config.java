@@ -47,6 +47,8 @@ public final class Config {
         put(o, "mirror", "bmclapi");
         put(o, "mirror_url", "");
         put(o, "last_account", "");
+        put(o, "sync_url", "");
+        put(o, "sync_auto", false);
         return o;
     }
 

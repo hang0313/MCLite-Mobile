@@ -191,6 +191,9 @@ public final class MojangApi implements Api.Module {
         if (acc == null) throw new ApiException("账号令牌已失效，请重新登录");
         Auth.updateAccount(acc);
 
+        String syncMsg = SyncApi.tryAuto(cfg, vid);
+        if (!syncMsg.isEmpty()) log(emit, syncMsg);
+
         log(emit, "检查手机运行环境…");
         // 安卓上画面由 FCL / Pojav 渲染，它们自带 Java 运行时。
         // 没有运行环境，下多少 Java 都画不出画面，所以先检查、别白下 JRE。

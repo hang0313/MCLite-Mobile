@@ -135,3 +135,7 @@ java -cp ".build/desktop-classes;.build/org.json.jar" desktop.DesktopMain 8898
 - 开发工作台（资源包/光影包/整合包可编辑构建；Fabric 工程可编辑，jar 用电脑 Gradle 构建）
 - 服务器模组同步 + 启动前自动同步
 - 安全修复：路径越界检查、请求类型限制
+
+## 1.5.0.1
+
+- 界面重画，修复部分页面导航不可见。

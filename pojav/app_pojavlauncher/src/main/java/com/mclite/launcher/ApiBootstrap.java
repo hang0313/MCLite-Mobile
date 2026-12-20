@@ -28,6 +28,7 @@ public final class ApiBootstrap {
         Api.register(new ModpackApi());
         Api.register(new DevApi());
         Api.register(new SyncApi());
+        Api.register(new FeedbackApi());
         Api.register(new ModsApi());
         Api.register(new BedrockApi());
         Api.register(new WanApi());

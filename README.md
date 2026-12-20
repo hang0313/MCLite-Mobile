@@ -139,3 +139,7 @@ java -cp ".build/desktop-classes;.build/org.json.jar" desktop.DesktopMain 8898
 ## 1.5.0.1
 
 - 界面重画，修复部分页面导航不可见。
+
+## 1.5.0.2
+
+- 意见反馈页：发送到 3102327602@qq.com，支持系统邮件客户端和复制内容。

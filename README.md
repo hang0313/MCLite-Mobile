@@ -143,3 +143,7 @@ java -cp ".build/desktop-classes;.build/org.json.jar" desktop.DesktopMain 8898
 ## 1.5.0.2
 
 - 意见反馈页：发送到 3102327602@qq.com，支持系统邮件客户端和复制内容。
+
+## 1.5.0.3
+
+- 星夜主题：星空玻璃 UI，手机底部导航同步适配。

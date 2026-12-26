@@ -1,4 +1,4 @@
-/* ===== MCLite 手机版：PC 页面在手机上的适配层 =====
+﻿/* ===== MCLite 手机版：PC 页面在手机上的适配层 =====
  *
  * 不动 PC 版 style.css，只在窄屏时覆盖。核心思路：
  *   左侧栏 → 底部横向导航（9 个页面全保留，可左右滑）
@@ -525,3 +525,35 @@ body[data-theme="sand"] .sidebar { background: linear-gradient(180deg, #fffdf8, 
 body.theme-alt .sc-box { background: linear-gradient(160deg, var(--panel-2), var(--panel)); }
 body[data-theme="sakura"] .sc-box,
 body[data-theme="sand"] .sc-box { background: #ffffff; }
+/* 星夜主题：手机适配 */
+@media (max-width: 900px) {
+  body[data-theme="starry"] .app {
+    height: auto !important;
+    min-height: 100vh;
+    padding: 0 0 calc(72px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  body[data-theme="starry"] .sidebar {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    width: auto;
+    height: auto;
+    border-radius: 18px 18px 0 0;
+    background: rgba(5, 15, 44, .88) !important;
+    border: 1px solid rgba(165, 206, 255, .22);
+    border-bottom: 0;
+    padding: 5px 5px calc(5px + env(safe-area-inset-bottom, 0px)) !important;
+    backdrop-filter: blur(16px) saturate(140%) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(140%) !important;
+  }
+  body[data-theme="starry"] .main {
+    height: auto !important;
+    border-radius: 0;
+    border: 0;
+    padding: 18px 12px 26px !important;
+    background: rgba(3, 13, 40, .18) !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  body[data-theme="starry"] .nav-item.active { background: rgba(255, 214, 105, .18) !important; color: #ffe7a3 !important; }
+}

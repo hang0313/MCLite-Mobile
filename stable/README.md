@@ -147,3 +147,7 @@ java -cp ".build/desktop-classes;.build/org.json.jar" desktop.DesktopMain 8898
 ## 1.5.0.3
 
 - 星夜主题：星空玻璃 UI，手机底部导航同步适配。
+
+## 1.5.0.4
+
+- 启动前自动中文，并按手机内存/核心数优化画质。

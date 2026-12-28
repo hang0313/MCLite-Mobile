@@ -357,7 +357,8 @@
           <div class="mod-list" id="bedAddonList"></div>
         </details>
       </div>
-          <div class="sync-card">
+
+      <div class="sync-card">
         <div class="sync-head">
           <div>
             <h3>服务器模组同步</h3>
@@ -527,6 +528,8 @@
           </div>
           <pre id="devLog" class="dev-log">构建日志会显示在这里</pre>
         </section>
+      </div>
+    </section>
 
     <section class="page" id="page-convert">
       <header class="page-head">
@@ -877,7 +880,7 @@
       </div>
     </section>
 
-    <!-- ============ 设置 ============ -->
+    <!-- ============ 意见反馈 ============ -->
     <section class="page" id="page-feedback">
       <header class="page-head">
         <div>
@@ -930,6 +933,7 @@
       </div>
     </section>
 
+    <!-- ============ 设置 ============ -->
     <section class="page" id="page-settings">
       <header class="page-head">
         <div>
@@ -943,11 +947,9 @@
           <h3>游戏目录</h3>
           <p class="panel-desc">版本、模组、资源都会存放在这里。</p>
           <div class="inline-form">
-            <input id="setGameDir" placeholder="留空使用启动器内置目录">
-            <button class="ghost-btn" id="btnPickGameDir">选择文件夹</button>
+            <input id="setGameDir" placeholder="留空使用同级「MCLite游戏文件」目录">
             <button class="ghost-btn" id="btnSaveGameDir">保存</button>
           </div>
-          <p class="panel-desc" id="gameDirHint">点「选择文件夹」用系统选择器挑一个目录，也可以直接输入路径。</p>
           <button class="link-btn" id="btnUseSystemMc">改用系统 .minecraft 目录</button>
         </div>
 
@@ -1030,6 +1032,12 @@
       </div>
 
       <div class="panel" style="margin-bottom:14px">
+        <h3>游戏自动优化</h3>
+        <p class="panel-desc">每次启动前自动把游戏语言切到简体中文，并按电脑内存和 CPU 核心数选择省电流畅 / 均衡 / 高画质档位，减少卡顿。</p>
+        <label class="check"><input type="checkbox" id="setAutoOptimize" checked> 启动前自动切中文并优化画质</label>
+      </div>
+
+      <div class="panel" style="margin-bottom:14px">
         <h3>启动自检</h3>
         <p class="panel-desc">
           启动器一打开就检查：Java 在不在、client jar / 依赖库 / 资源索引全不全，
@@ -1075,15 +1083,6 @@
         </button>
         <button class="loader-card" data-loader="fabric">
           <span class="loader-ico fabric">◆</span><strong>Fabric</strong><small>轻量模组加载器</small>
-        </button>
-        <button class="loader-card" data-loader="forge">
-          <span class="loader-ico">⚒</span><strong>Forge</strong><small>下载并打开 Forge 安装器</small>
-        </button>
-        <button class="loader-card" data-loader="neoforge">
-          <span class="loader-ico">◆</span><strong>NeoForge</strong><small>下载并打开 NeoForge 安装器</small>
-        </button>
-        <button class="loader-card" data-loader="optifine">
-          <span class="loader-ico">✦</span><strong>OptiFine</strong><small>下载并打开 OptiFine 安装器</small>
         </button>
       </div>
 

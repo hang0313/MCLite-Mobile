@@ -1802,6 +1802,8 @@
     $("#setJvmArgs").value = state.config.jvm_args || "";
     $("#setClientId").value = state.config.client_id || "";
     $("#setAutoJava").checked = state.config.auto_java !== false;
+    const aopt = $("#setAutoOptimize");
+    if (aopt) aopt.checked = state.config.auto_optimize !== false;
     const asc = $("#setAutoSelfCheck");
     if (asc) asc.checked = state.config.auto_selfcheck !== false;
     const aas = $("#setAutoAssets");
@@ -1896,6 +1898,7 @@
   };
   bindCheck("#setAutoSelfCheck", "auto_selfcheck", "启动自检已开启", "启动自检已关闭（仍可手动点「自检」）");
   bindCheck("#setAutoAssets", "auto_assets", "自检会顺带补齐贴图音效", "自检不再下载贴图音效");
+  bindCheck("#setAutoOptimize", "auto_optimize", "启动前自动优化已开启", "启动前自动优化已关闭");
 
   $("#btnSaveClientId").addEventListener("click", async () => {
     const cid = $("#setClientId").value.trim();

@@ -368,6 +368,14 @@ public final class AndroidPlatform implements Platform {
             o.put("package", act.getPackageName());
             o.put("heap", Runtime.getRuntime().maxMemory() / 1048576L);
             o.put("cores", Runtime.getRuntime().availableProcessors());
+            try {
+                android.app.ActivityManager am = (android.app.ActivityManager) act.getSystemService(android.content.Context.ACTIVITY_SERVICE);
+                android.app.ActivityManager.MemoryInfo mi = new android.app.ActivityManager.MemoryInfo();
+                if (am != null) {
+                    am.getMemoryInfo(mi);
+                    o.put("ramMB", mi.totalMem / 1048576L);
+                }
+            } catch (Throwable ignored) { }
             o.put("storageOk", storageReady());
         } catch (Exception ignored) { }
         return o;

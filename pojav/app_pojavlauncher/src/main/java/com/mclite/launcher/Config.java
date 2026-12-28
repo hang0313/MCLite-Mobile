@@ -49,6 +49,7 @@ public final class Config {
         put(o, "last_account", "");
         put(o, "sync_url", "");
         put(o, "sync_auto", false);
+        put(o, "auto_optimize", true);
         return o;
     }
 
